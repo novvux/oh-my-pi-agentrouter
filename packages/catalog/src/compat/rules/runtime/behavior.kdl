@@ -65,7 +65,9 @@ behavior {
 	// controls; matching them by bare model id contaminates unrelated proxy
 	// models (a LiteLLM proxy serving `glm-5.3-flash`), so its rows are barred
 	// from seeding cross-provider bare-id enrichment references (#10932).
-	reference-isolated-providers "cline-pass"
+	// AgentRouter is a quota-billed gateway whose zero-cost rows would
+	// otherwise outrank the first-party reference for the same bare id.
+	reference-isolated-providers "cline-pass" "agentrouter"
 
 	// Discovered Responses/Codex models receive these additional operations.
 	model-operations provider="openai" {

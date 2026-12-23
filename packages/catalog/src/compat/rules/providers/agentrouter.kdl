@@ -1,0 +1,75 @@
+// AgentRouter gateway deployment contract
+// (https://agentrouter.org/docs/pi.html; roster checked 2026-12-15).
+//
+// AgentRouter is a community LLM gateway that fronts OpenAI, Anthropic,
+// Zhipu and DeepSeek models. Its documented client setup serves an
+// OpenAI-compatible wire at https://agentrouter.org/v1 and an Anthropic
+// Messages origin at https://agentrouter.org. Every documented row lists
+// `openai` in its `supported_endpoint_types` (the console pricing page), so
+// this entry pins the OpenAI dialect; clients that need the Anthropic wire
+// can register a custom provider against the bare origin.
+//
+// The roster rotates with upstream capacity, so live `/v1/models` discovery
+// is authoritative and the seed only keeps the provider usable before the
+// first keyed fetch. Costs stay at zero: AgentRouter bills against its own
+// account quota and publishes group/model multipliers, not per-token USD
+// list prices, so inventing dollar rates here would misstate the bill.
+provider "agentrouter" {
+	default-model "claude-opus-5"
+	env "AGENTROUTER_API_KEY"
+	base-url "https://agentrouter.org/v1"
+	dynamic-models-authoritative #true
+	discovery label="AgentRouter"
+
+	// Documented roster (https://agentrouter.org/docs/pi.html, 2026-12-15):
+	// gpt-5.6-sol, gpt-6-astra, claude-opus-5, claude-opus-4-8, glm-5.3 and
+	// deepseek-v4-flash. Limits are the served models' published windows; the
+	// gateway does not advertise per-row limits on `/v1/models`.
+	seed api="openai-completions" base-url="https://agentrouter.org/v1" bundle="fallback" {
+		model "gpt-5.6-sol" name="GPT-5.6 Sol" {
+			reasoning #true
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits context=1050000 max-tokens=128000
+		}
+		model "gpt-6-astra" name="GPT-6 Astra" {
+			reasoning #true
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits context=1050000 max-tokens=128000
+		}
+		model "claude-opus-5" name="Claude Opus 5" {
+			reasoning #true
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits context=1000000 max-tokens=128000
+		}
+		model "claude-opus-4-8" name="Claude Opus 4.8" {
+			reasoning #true
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits context=1000000 max-tokens=128000
+		}
+		model "glm-5.3" name="GLM-5.3" {
+			reasoning #true
+			input "text"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits context=1000000 max-tokens=131072
+		}
+		model "deepseek-v4-flash" name="DeepSeek V4 Flash" {
+			reasoning #true
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits context=1048576 max-tokens=393216
+		}
+	}
+
+	// Plain Chat Completions surface: the gateway accepts unknown fields, so
+	// acceptance is not evidence the semantics are honored. Output caps ride
+	// `max_tokens`, system prompts ride the `system` role, no `store` field is
+	// sent, and reasoning arrives as `reasoning_content`.
+	supports-developer-role #false
+	supports-store #false
+	max-tokens-field "max_tokens"
+	reasoning-content-field "reasoning_content"
+}

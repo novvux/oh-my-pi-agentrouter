@@ -1,0 +1,15 @@
+// AgentRouter API keys come from the console token page
+// (https://ps.air-outer.com/console/token). `/v1/models` answers 401 without a
+// valid bearer, so the models-endpoint probe can reject a bad key without
+// billing a chat completion.
+auth "agentrouter" {
+	name "AgentRouter"
+	env "AGENTROUTER_API_KEY"
+	login "api-key" {
+		auth-url "https://ps.air-outer.com/console/token"
+		instructions "Create or copy an API key from the AgentRouter console"
+		prompt "Paste your AgentRouter API key" placeholder="sk-..."
+		normalize "strip-bearer"
+		validate "models-endpoint" label="AgentRouter" url="https://agentrouter.org/v1/models" headers-hook="agentrouter-client"
+	}
+}

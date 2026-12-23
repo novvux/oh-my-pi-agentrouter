@@ -48,6 +48,7 @@ import {
 	runnerApiKind,
 } from "../types";
 import { discoveryFetch, isAnthropicOAuthToken, isRecord, toBoolean, toNumber, toPositiveNumber } from "../utils";
+import { AGENTROUTER_CLIENT_HEADERS, normalizeAgentRouterBaseUrl } from "../wire/agentrouter";
 import { ALIBABA_TOKEN_PLAN_BASE_URL, parseAlibabaTokenPlanCredential } from "../wire/alibaba-token-plan";
 import { parseOtariCredential } from "../wire/otari";
 import { normalizeCharmHyperBaseUrl } from "../wire/charm-hyper";
@@ -5620,6 +5621,23 @@ export function charmHyperModelManagerOptions(config?: ProviderConfig): ModelMan
 					: {}),
 			};
 		},
+	});
+}
+
+/** AgentRouter: live `/v1/models` is the authoritative roster; the KDL seed is the pre-key fallback. */
+export function agentRouterModelManagerOptions(config?: ProviderConfig): ModelManagerOptions<"openai-completions"> {
+	const baseUrl = normalizeAgentRouterBaseUrl(config?.baseUrl ?? Bun.env.AGENTROUTER_BASE_URL);
+	return createOpenAICompatibleModelManagerOptions({
+		api: "openai-completions",
+		providerId: "agentrouter",
+		baseUrl,
+		apiKey: config?.apiKey,
+		config,
+		requireApiKey: true,
+		cacheProviderId: resolveModelCacheProviderId("agentrouter", { apiKey: config?.apiKey, baseUrl }),
+		dynamicModelsAuthoritative: true,
+		headers: AGENTROUTER_CLIENT_HEADERS,
+		mapModel: mapWithBundledReference,
 	});
 }
 

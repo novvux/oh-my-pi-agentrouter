@@ -193,6 +193,7 @@ The variables below supply credentials after runtime/config overrides and stored
 | `vllm`                           | `VLLM_API_KEY` (optional for an unauthenticated local server)                       |
 | `yolo-auto`                      | `YOLO_AUTO_API_KEY`                                                                 |
 | `charm-hyper`                    | `CHARM_HYPER_API_KEY`, then `HYPER_API_KEY`                                         |
+| `agentrouter`                    | `AGENTROUTER_API_KEY`                                                               |
 | `singularityapi-dev`             | `SINGULARITYAPI_DEV_API_KEY`                                                        |
 | `singularityapi-tech`            | `SINGULARITYAPI_TECH_API_KEY`                                                       |
 
@@ -211,6 +212,8 @@ For `xai-oauth`, `XAI_API_KEY` is accepted for an explicit request but does not 
 `/login snowflake` prompts for your Snowflake account identifier or account URL, then signs in through the browser with Snowflake's built-in local-application OAuth integration and stores the account with the token. To use environment variables instead, set both `SNOWFLAKE_PAT` and `SNOWFLAKE_ACCOUNT`.
 
 `charm-hyper` is Charm's OpenAI-compatible inference gateway for coding agents. Issue or manage a key at `https://hyper.charm.land/`; the model list is discovered live from the provider's public `/v1/models` endpoint, and `HYPER_API_KEY` is accepted as a fallback alias for `CHARM_HYPER_API_KEY`.
+
+`agentrouter` is a community LLM gateway that fronts OpenAI, Anthropic, Zhipu and DeepSeek models. Create a key at `https://ps.air-outer.com/console/token` (or run `/login agentrouter`), set `AGENTROUTER_API_KEY`, and OMP discovers the current roster live from `https://agentrouter.org/v1/models`. The documented rows (`gpt-5.6-sol`, `gpt-6-astra`, `claude-opus-5`, `claude-opus-4-8`, `glm-5.3`, `deepseek-v4-flash`) ship as an offline fallback, and model IDs must match the console pricing page exactly. Claude rows use the gateway's OpenAI-compatible surface; the separate Anthropic Messages origin is available to custom `models.yml` providers. AgentRouter bills against its own account quota rather than per-token list prices, so built-in rows report zero cost.
 
 `inception` is Inception's native Mercury API. Set `INCEPTION_API_KEY` or run `/login inception` with a key from `https://platform.inceptionlabs.ai/dashboard/api-keys`, then select `inception/mercury-3`. OMP discovers chat models from `/v1/models`, including Mercury 3, Mercury 2.5, and Mercury 2; FIM/edit and Decisions-only models are excluded. Mercury 3 supports a 1,000,000-token context and up to 131,072 output tokens. Thinking levels are `minimal`, `low`, `medium`, and `high`; `minimal` maps to Inception's `instant`, and `off` requests that lowest effort rather than disabling reasoning entirely. Mercury does not stream its reasoning, so no thinking text appears and a `high` turn can be silent for minutes before its first output; OMP waits up to 10 minutes for Mercury 3's first chunk (`providers.streamFirstEventTimeoutSeconds` overrides this). While `/v1/models` reports Mercury 3 at $0, OMP prices it at the published launch rate ($0.10 input / $0.35 output per million tokens); a tariff reported by `/v1/models` takes precedence.
 

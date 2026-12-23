@@ -15,6 +15,7 @@ import type {
 	VercelGatewayRouting,
 } from "@oh-my-pi/pi-catalog/types";
 import { parseAlibabaTokenPlanCredential } from "@oh-my-pi/pi-catalog/wire/alibaba-token-plan";
+import { agentRouterClientHeaders } from "@oh-my-pi/pi-catalog/wire/agentrouter";
 import { parseOtariCredential } from "@oh-my-pi/pi-catalog/wire/otari";
 import { resolveXiaomiRequestBaseUrl } from "../registry/oauth/xiaomi";
 import {
@@ -296,6 +297,11 @@ export function resolveOpenAIRequestSetup(
 	);
 	if (model.provider === "coreweave") {
 		applyCoreWeaveProjectHeader(headers);
+	}
+	// AgentRouter's edge rejects unrecognized clients even with a valid bearer;
+	// present the authorized Codex CLI identity unless the caller set its own.
+	if (model.provider === "agentrouter") {
+		headers = { ...agentRouterClientHeaders(), ...headers };
 	}
 	if (options.prependHeaders) {
 		headers = { ...options.prependHeaders(), ...headers };

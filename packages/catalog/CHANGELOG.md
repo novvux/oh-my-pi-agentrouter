@@ -11,6 +11,7 @@
 - Added the `streamFunctionCallArguments` compat flag, marking Gemini 3+ on Vertex AI (except Gemini 3.1 Flash-Lite) and on the Gemini Interactions API as able to stream tool-call arguments when the caller asks.
 - Added the `drop-unparsed-tool-calls` compatibility flag, on for Gemini, so replays leave out tool calls whose arguments never parsed.
 - Added the `supports-additional-tools` compatibility flag for GPT-5.4 and later on OpenAI and OpenCode Go: OpenCode Go was verified live to pass `additional_tools` input items through, and OpenAI is enabled per its documented API
+- Added the `agentrouter` provider (AgentRouter gateway) with `AGENTROUTER_API_KEY` or `/login agentrouter`. Its roster (`gpt-5.6-sol`, `gpt-6-astra`, `claude-opus-5`, `claude-opus-4-8`, `glm-5.3`, `deepseek-v4-flash`) is discovered live from `https://agentrouter.org/v1/models`; the documented rows ship as an offline fallback with zero cost because billing runs through the gateway's own quota.
 
 ## [19.6.1] - 2026-12-14
 
