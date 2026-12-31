@@ -261,7 +261,11 @@ const EMPTY_RESPONSE_PATTERN = /\bthought-only response without final output\b/i
 /** Gemini's MALFORMED_RESPONSE finish is a backend fault: the same request can succeed. Kept narrow so
  *  other "malformed response" errors (e.g. an image API's) stay terminal. */
 export const MALFORMED_RESPONSE_FINISH_PATTERN = /\bfinish reason:\s*MALFORMED_RESPONSE\b/i;
-const CONTENT_FILTER_PATTERN = /\b(?:incomplete:\s*)?content_filter\b/i;
+// Gateways relay upstream moderation blocks with different wording: AgentRouter's
+// DeepSeek channel returns `500 sensitive words detected (... param=sensitive_words_detected)`.
+// The same prompt fails identically on replay, so treat it like other content filters.
+const CONTENT_FILTER_PATTERN =
+	/\b(?:incomplete:\s*)?content_filter\b|\bsensitive[ _-]?words?\s+detected\b|\bparam=sensitive_words_detected\b/i;
 const ACCOUNT_POLICY_PATTERN = /\bcyber_policy\b|trusted access for cyber/i;
 /**
  * A refusal of an account without an eligible Google AI plan: Gemini's own

@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- AgentRouter no longer stalls for tens of seconds and returns empty replies: its streaming usage option is disabled so responses use the normal delta stream instead of the gateway's metering path
 - Model ids that drop the dot in their version (Venice's `openai-gpt-55`, `claude-opus-45`) now read as GPT-5.5 and Claude 4.5 instead of version 55 and 45, so they get their real lines' reasoning efforts, image sizing, tokenizer and delegation behavior
 
 ### Added

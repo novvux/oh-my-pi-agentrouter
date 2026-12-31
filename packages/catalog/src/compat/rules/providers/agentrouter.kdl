@@ -72,4 +72,10 @@ provider "agentrouter" {
 	supports-store #false
 	max-tokens-field "max_tokens"
 	reasoning-content-field "reasoning_content"
+	// `stream_options.include_usage` routes through a metering path that stalls
+	// for tens of seconds and emits a single usage-only chunk with empty choices
+	// (and zero usage), leaving OMP to wait and retry empty stops. Without it the
+	// normal SSE delta stream arrives promptly but carries no usage totals;
+	// acceptable for a quota-billed gateway where built-in rows report zero cost.
+	supports-usage-in-streaming #false
 }

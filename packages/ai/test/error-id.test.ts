@@ -211,6 +211,20 @@ describe("error-id classification", () => {
 		expect(AIError.retriable(id)).toBe(false);
 	});
 
+	it("treats gateway sensitive-words 500s as terminal content blocks rather than retrying for minutes", () => {
+		const assistant = message({
+			api: "openai-completions",
+			provider: "agentrouter",
+			model: "deepseek-v4.1-flash",
+			errorStatus: 500,
+			errorMessage:
+				"500 sensitive words detected (request id: 20261230232034382141139ddkmalDD4z0O) (type=new_api_error param=sensitive_words_detected)",
+		});
+		const id = AIError.classifyMessage(assistant);
+		expect(AIError.is(id, AIError.Flag.ContentBlocked)).toBe(true);
+		expect(AIError.retriable(id)).toBe(false);
+	});
+
 	it("classifies Codex cyber approval denials as account-scoped policy blocks", () => {
 		const assistant = message({
 			api: "openai-codex-responses",
